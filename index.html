@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canadian Federal Government Hospitality Expenses</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700;900&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#1a1a1a;--paper:#f5f0e8;--rule:#c8b89a;--accent:#b82025;--accent-dark:#8a171b;--muted:#6b6256;--highlight:#fff3cd;--card:#fff;--shd:0 1px 3px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.04)}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+.masthead{background:var(--ink);color:var(--paper);padding:2.5rem 2rem 2rem;text-align:center;border-bottom:4px double var(--accent)}
+.masthead-rule{width:80px;height:3px;background:var(--accent);margin:0 auto 1rem}
+.masthead h1{font-family:'Source Serif 4',Georgia,serif;font-weight:900;font-size:clamp(1.6rem,4vw,2.8rem);letter-spacing:-.02em;line-height:1.15;max-width:800px;margin:0 auto}
+.masthead .sub{font-size:.9rem;color:#a09888;margin-top:.75rem}
+.masthead .dl{display:inline-block;margin-top:1.25rem;padding:.5rem 1.25rem;border:1px solid var(--rule);color:var(--paper);text-decoration:none;font-size:.78rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;transition:all .2s}
+.masthead .dl:hover{background:var(--accent);border-color:var(--accent)}
+.wrap{max-width:1400px;margin:0 auto;padding:0 1.5rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;padding:2rem 0}
+.card{background:var(--card);padding:1.1rem 1.3rem;border-left:3px solid var(--accent);box-shadow:var(--shd)}
+.card .lb{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.card .vl{font-family:'Source Serif 4',serif;font-size:1.6rem;font-weight:700;margin-top:.2rem}
+.card .nt{font-size:.72rem;color:var(--muted);margin-top:.1rem}
+.charts{padding:1rem 0 2rem;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.chbox{background:var(--card);padding:1.5rem;box-shadow:var(--shd)}
+.chbox h3{font-family:'Source Serif 4',serif;font-size:.95rem;font-weight:700;margin-bottom:.75rem;padding-bottom:.4rem;border-bottom:1px solid var(--rule)}
+.chbox canvas{max-height:260px}
+.fsec{padding:2rem 0 1rem}
+.fhdr{font-family:'Source Serif 4',serif;font-size:1.15rem;font-weight:700;margin-bottom:1rem;padding-bottom:.5rem;border-bottom:2px solid var(--ink)}
+.spots{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.25rem}
+.sbtn{padding:.4rem .85rem;font-size:.72rem;font-weight:600;font-family:'DM Sans',sans-serif;background:var(--ink);color:var(--paper);border:none;cursor:pointer;text-transform:uppercase;letter-spacing:.04em;transition:all .15s}
+.sbtn:hover,.sbtn.on{background:var(--accent)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1rem;margin-bottom:1rem}
+.fg label{display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-bottom:.3rem}
+.fg input,.fg select{width:100%;padding:.5rem .7rem;font-family:'DM Sans',sans-serif;font-size:.84rem;border:1px solid var(--rule);background:var(--card);color:var(--ink);outline:none;transition:border-color .15s}
+.fg input:focus,.fg select:focus{border-color:var(--accent)}
+.trow{display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;flex-wrap:wrap}
+.tbtn{padding:.35rem .8rem;font-size:.72rem;font-weight:600;font-family:'DM Sans',sans-serif;border:1px solid var(--rule);background:var(--card);color:var(--muted);cursor:pointer;transition:all .15s}
+.tbtn.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.clr{padding:.5rem 1.1rem;font-size:.78rem;font-weight:600;font-family:'DM Sans',sans-serif;border:1px solid var(--rule);background:var(--card);color:var(--muted);cursor:pointer;margin-bottom:1rem}
+.clr:hover{border-color:var(--accent);color:var(--accent)}
+.rc{font-size:.84rem;color:var(--muted);margin-bottom:.6rem;font-weight:500}
+.rc strong{color:var(--ink)}
+.tsec{padding:0 0 3rem}
+.tw{overflow-x:auto;background:var(--card);box-shadow:0 4px 16px rgba(0,0,0,.1);border:1px solid var(--rule)}
+table{width:100%;border-collapse:collapse;font-size:.78rem;min-width:1050px}
+thead th{background:var(--ink);color:var(--paper);font-weight:600;text-transform:uppercase;letter-spacing:.04em;font-size:.66rem;padding:.7rem .5rem;text-align:left;position:sticky;top:0;cursor:pointer;white-space:nowrap;user-select:none}
+thead th:hover{background:#2a2a2a}
+thead th .sa{margin-left:3px;opacity:.35;font-size:.72rem}
+thead th.sorted{background:#2e1a1a}
+thead th.sorted .sa{opacity:1;color:#ff6b6b}
+tbody tr{border-bottom:1px solid #e8e2d8;transition:background .1s}
+tbody tr:hover{background:var(--highlight)}
+tbody td{padding:.55rem .5rem;vertical-align:top}
+td.n{font-family:'JetBrains Mono',monospace;font-size:.76rem;text-align:right;white-space:nowrap}
+td.dc{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td.dc:hover{white-space:normal}
+.fh{background:#fde8e8;color:var(--accent-dark);font-weight:600}
+.pg{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:1rem;border-top:1px solid var(--rule);background:var(--card)}
+.pg button{padding:.35rem .7rem;font-size:.78rem;font-family:'DM Sans',sans-serif;font-weight:600;border:1px solid var(--rule);background:var(--card);cursor:pointer}
+.pg button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.pg button:disabled{opacity:.3;cursor:default}
+.pg .pi{font-size:.78rem;color:var(--muted);margin:0 .4rem}
+.about{padding:2rem 0 3rem;max-width:700px;margin:0 auto;border-top:2px solid var(--ink)}
+.about h2{font-family:'Source Serif 4',serif;font-size:1.2rem;font-weight:700;margin:1.5rem 0 .6rem}
+.about p{font-size:.88rem;line-height:1.6;color:#444;margin-bottom:.65rem}
+.disclaimer{margin:1.25rem 0;padding:1rem 1.25rem;background:#fff3cd;border-left:3px solid #d4a017;font-size:.85rem;line-height:1.55;color:#5a4a00}
+.disclaimer a{color:var(--accent-dark);font-weight:600}
+.related{display:flex;flex-direction:column;gap:.6rem;margin-top:.5rem}
+.related a{display:block;padding:.65rem 1rem;background:var(--card);border:1px solid var(--rule);text-decoration:none;color:var(--ink);font-weight:600;font-size:.88rem;transition:all .15s}
+.related a:hover{border-color:var(--accent);color:var(--accent)}
+footer{text-align:center;padding:1.5rem;font-size:.72rem;color:var(--muted);border-top:1px solid var(--rule)}
+@media(max-width:768px){.charts{grid-template-columns:1fr}.fgrid{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr 1fr}}
+@media(max-width:500px){.fgrid{grid-template-columns:1fr}.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="masthead">
+<div class="masthead-rule"></div>
+<h1>Canadian Federal Government Hospitality Expenses</h1>
+<p class="sub">Proactive Disclosure Data &mdash; 2015 to Present &mdash; 30,000+ Records</p>
+<a href="hospitalityq_since_2015.csv" download class="dl">&darr; Download Raw CSV</a>
+</header>
+<div id="loadmsg" style="text-align:center;padding:4rem 2rem;font-family:'Source Serif 4',serif;font-size:1.2rem;color:#6b6256"><div style="width:36px;height:36px;border:3px solid #c8b89a;border-top-color:#b82025;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 1rem"></div>Loading 30,000+ expense records&hellip;</div>
+<style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+<main class="wrap" id="app" style="display:none">
+<section class="cards">
+<div class="card"><div class="lb">Total Events</div><div class="vl" id="s1"></div></div>
+<div class="card"><div class="lb">Total Spending</div><div class="vl" id="s2"></div></div>
+<div class="card"><div class="lb">Median Cost/Event</div><div class="vl" id="s3"></div></div>
+<div class="card"><div class="lb">Departments</div><div class="vl" id="s4"></div></div>
+<div class="card"><div class="lb">Biggest Event</div><div class="vl" id="s5"></div><div class="nt" id="s5n"></div></div>
+<div class="card"><div class="lb">Highest $/Head</div><div class="vl" id="s6"></div><div class="nt" id="s6n"></div></div>
+</section>
+<section class="charts">
+<div class="chbox"><h3>Spending by Year</h3><canvas id="c1"></canvas></div>
+<div class="chbox"><h3>Top 15 Departments</h3><canvas id="c2"></canvas></div>
+<div class="chbox"><h3>Internal vs. Guest Events</h3><canvas id="c3"></canvas></div>
+<div class="chbox"><h3>Top 15 Officials</h3><canvas id="c4"></canvas></div>
+</section>
+<section class="fsec">
+<div class="fhdr">Search &amp; Filter</div>
+<div class="spots">
+<button class="sbtn" data-p="top-total">Biggest Events</button>
+<button class="sbtn" data-p="top-cpa">Highest $/Head</button>
+<button class="sbtn" data-p="top-dept">Top Depts</button>
+<button class="sbtn" data-p="top-off">Top Officials</button>
+<button class="sbtn" data-p="highest">Highest Spending</button>
+</div>
+<div class="fgrid">
+<div class="fg"><label>Department</label><select id="fd"><option value="">All</option></select></div>
+<div class="fg"><label>Vendor (substring)</label><input id="fv" placeholder="e.g. Bell, Marriott"></div>
+<div class="fg"><label>Official</label><input id="fo" placeholder="e.g. Smith"></div>
+<div class="fg"><label>Year</label><select id="fy"><option value="">All</option></select></div>
+<div class="fg"><label>Min Total ($)</label><input type="number" id="fmn" placeholder="0" min="0"></div>
+<div class="fg"><label>Max Total ($)</label><input type="number" id="fmx" placeholder="Any"></div>
+<div class="fg"><label>Min $/Head</label><input type="number" id="fc" placeholder="0" min="0"></div>
+<div class="fg"><label>Description</label><input id="fds" placeholder="e.g. retreat, dinner"></div>
+</div>
+<div class="trow">
+<span style="font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600">Guests:</span>
+<button class="tbtn on" data-g="all">All</button>
+<button class="tbtn" data-g="guests">With Guests</button>
+<button class="tbtn" data-g="internal">Internal Only</button>
+</div>
+<button class="clr" id="clrbtn">Clear All Filters</button>
+<div class="rc" id="rc"></div>
+</section>
+<section class="tsec">
+<div class="tw">
+<table>
+<thead><tr>
+<th data-c="date">Date <span class="sa">&updownarrow;</span></th><th data-c="dept">Department <span class="sa">&updownarrow;</span></th><th data-c="name">Official <span class="sa">&updownarrow;</span></th>
+<th data-c="desc">Description <span class="sa">&updownarrow;</span></th><th data-c="vendor">Vendor <span class="sa">&updownarrow;</span></th><th data-c="location">Location <span class="sa">&updownarrow;</span></th>
+<th data-c="employees">Staff <span class="sa">&updownarrow;</span></th><th data-c="guests">Guests <span class="sa">&updownarrow;</span></th>
+<th data-c="total">Total ($) <span class="sa">&updownarrow;</span></th><th data-c="cpa">$/Head <span class="sa">&updownarrow;</span></th>
+</tr></thead>
+<tbody id="tb"></tbody>
+</table>
+</div>
+<div class="pg">
+<button id="p1">&#171; First</button>
+<button id="pp">&#8249; Prev</button>
+<span class="pi" id="pi"></span>
+<button id="pn">Next &#8250;</button>
+<button id="pl">Last &#187;</button>
+</div>
+</section>
+<section class="about">
+<h2>About This Data</h2>
+<p>Proactive disclosure records of hospitality expenses from Canadian federal departments and agencies, 2015 to present. Departments must publicly report spending on meals, refreshments, receptions, and other hospitality.</p>
+<p>Each record includes the authorizing official, purpose, vendor, attendee counts, total cost, and department. "$/Head" divides the total by all attendees (staff + guests).</p>
+<p><strong>Data quality notice:</strong> This data is presented exactly as published by the Government of Canada with no modifications. Some records contain obvious errors including implausible attendee counts (e.g. 1,000,000+ guests), misaligned columns, and missing fields. These are errors in the original source data. Users should exercise judgment when interpreting individual records.</p>
+<p><strong>Vendor names</strong> are recorded as-is and have not been deduplicated. Use substring search to cast a wide net.</p>
+<p>Source: Government of Canada Open Data.</p>
+<div class="disclaimer">
+<strong>Disclaimer:</strong> This is a personal hobby project and is not affiliated with the Government of Canada. Data may contain errors from the original source. Always refer to the <a href="https://open.canada.ca/" target="_blank" rel="noopener">Government of Canada Open Data portal</a> for official records and to verify accuracy.
+</div>
+<h2>Related Projects</h2>
+<div class="related">
+<a href="https://thereclamare.github.io/CDN_Govt_Spending/" target="_blank" rel="noopener">Canadian Federal Government Spending</a>
+<a href="https://thereclamare.github.io/BC-Govt-Spending-2015-2025/" target="_blank" rel="noopener">BC Provincial Government Spending 2015–2025</a>
+<a href="https://thereclamare.github.io/cdn-fn-wealth/" target="_blank" rel="noopener">First Nations Wealth</a>
+</div>
+</section>
+</main>
+<footer>Public accountability tool. Data from the Government of Canada proactive disclosure portal.</footer>
+<script>
+var RAW=null;
+var D=[],F=[],CP=1,TP=1,PS=50,SC='total',SD=-1,GF='all';
+function init(){
+Papa.parse('hospitalityq_since_2015.csv',{download:true,header:true,skipEmptyLines:true,complete:function(results){
+D=results.data.map(function(r){
+var total=0;try{total=parseFloat((''+((r.total||'0'))).replace(/[^0-9.\-]/g,''))||0}catch(e){}
+var emp=parseFloat(r.employee_attendees)||0;
+var gst=parseFloat(r.guest_attendees)||0;
+var att=emp+gst;
+var vendors=[r.vendor_en,r.vendor_2_en,r.vendor_other_en].filter(Boolean).join(', ');
+var dept=(r.owner_org_title||'').split('|')[0].trim();
+var desc=(r.description_en||'').trim().substring(0,120);
+var loc=(r.location_en||'').trim().substring(0,60);
+return{date:r.start_date||'',year:(r.start_date||'').substring(0,4),yn:parseInt(r.start_date)||0,dept:dept,name:(r.name||'').trim(),desc:desc,vendor:vendors.substring(0,80),location:loc,employees:emp,guests:gst,total:total,att:att,cpa:att>0?total/att:0};
+}).filter(function(r){return r.yn>=2015&&r.yn<=2026});
+document.getElementById('loadmsg').style.display='none';
+document.getElementById('app').style.display='block';
+popFilters();summary();charts();apply();bindEvents();
+}});
+}
+function summary(){
+var ts=D.map(function(r){return r.total}).sort(function(a,b){return a-b});
+var sum=ts.reduce(function(a,b){return a+b},0);
+var med=ts[Math.floor(ts.length/2)];
+var dp={};D.forEach(function(r){dp[r.dept]=1});
+var mx=D.reduce(function(a,b){return a.total>b.total?a:b});
+var wa=D.filter(function(r){return r.att>0&&r.total>100});
+var mc=wa.reduce(function(a,b){return a.cpa>b.cpa?a:b});
+document.getElementById('s1').textContent=D.length.toLocaleString();
+document.getElementById('s2').textContent='$'+Math.round(sum).toLocaleString();
+document.getElementById('s3').textContent='$'+Math.round(med).toLocaleString();
+document.getElementById('s4').textContent=Object.keys(dp).length;
+document.getElementById('s5').textContent='$'+Math.round(mx.total).toLocaleString();
+document.getElementById('s5n').textContent=mx.dept.substring(0,50);
+document.getElementById('s6').textContent='$'+Math.round(mc.cpa).toLocaleString()+'/person';
+document.getElementById('s6n').textContent=mc.dept.substring(0,50);
+}
+function popFilters(){
+var ds={},ys={};
+D.forEach(function(r){if(r.dept)ds[r.dept]=1;if(r.yn>=2015&&r.yn<=2026)ys[r.year]=1});
+var sel=document.getElementById('fd');
+Object.keys(ds).sort().forEach(function(d){var o=document.createElement('option');o.value=d;o.textContent=d;sel.appendChild(o)});
+var ysel=document.getElementById('fy');
+Object.keys(ys).sort().forEach(function(y){var o=document.createElement('option');o.value=y;o.textContent=y;ysel.appendChild(o)});
+}
+function charts(){
+var cb=['#b82025','#c04448','#d4686b','#1a1a1a','#3a3a3a','#5a5a5a','#7a7a7a','#8a6e4e','#a08868','#b8a282','#6b6256','#887a6a','#a09888','#c8b89a','#ddd2c0'];
+Chart.defaults.font.family="'DM Sans',sans-serif";Chart.defaults.font.size=11;Chart.defaults.color='#6b6256';
+var ym={};D.forEach(function(r){if(r.yn>=2015&&r.yn<=2025)ym[r.year]=(ym[r.year]||0)+r.total});
+var yl=Object.keys(ym).sort();
+new Chart(document.getElementById('c1'),{type:'bar',data:{labels:yl,datasets:[{data:yl.map(function(y){return Math.round(ym[y])}),backgroundColor:'#b82025',borderRadius:2}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return'$'+c.parsed.y.toLocaleString()}}}},scales:{y:{ticks:{callback:function(v){return'$'+(v/1e6).toFixed(1)+'M'}},grid:{color:'#e8e2d8'}},x:{grid:{display:false}}}}});
+var dm={};D.forEach(function(r){dm[r.dept]=(dm[r.dept]||0)+r.total});
+var de=[];for(var k in dm)de.push([k,dm[k]]);de.sort(function(a,b){return b[1]-a[1]});de=de.slice(0,15);
+new Chart(document.getElementById('c2'),{type:'bar',data:{labels:de.map(function(d){return d[0].length>40?d[0].substring(0,37)+'\u2026':d[0]}),datasets:[{data:de.map(function(d){return Math.round(d[1])}),backgroundColor:cb}]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return'$'+c.parsed.x.toLocaleString()}}}},scales:{x:{ticks:{callback:function(v){return'$'+(v/1e6).toFixed(1)+'M'}},grid:{color:'#e8e2d8'}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
+var ic=0,is=0,gc=0,gs=0;D.forEach(function(r){if(r.guests===0){ic++;is+=r.total}else{gc++;gs+=r.total}});
+new Chart(document.getElementById('c3'),{type:'doughnut',data:{labels:['Internal ('+ic.toLocaleString()+')','With Guests ('+gc.toLocaleString()+')'],datasets:[{data:[Math.round(is),Math.round(gs)],backgroundColor:['#1a1a1a','#b82025'],borderWidth:2,borderColor:'#fff'}]},options:{plugins:{legend:{position:'bottom',labels:{padding:16,font:{size:11}}},tooltip:{callbacks:{label:function(c){return c.label+': $'+c.parsed.toLocaleString()}}}}}});
+var om={};D.forEach(function(r){if(r.name)om[r.name]=(om[r.name]||0)+r.total});
+var oe=[];for(var k2 in om)oe.push([k2,om[k2]]);oe.sort(function(a,b){return b[1]-a[1]});oe=oe.slice(0,15);
+new Chart(document.getElementById('c4'),{type:'bar',data:{labels:oe.map(function(d){return d[0].length>35?d[0].substring(0,32)+'\u2026':d[0]}),datasets:[{data:oe.map(function(d){return Math.round(d[1])}),backgroundColor:cb}]},options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return'$'+c.parsed.x.toLocaleString()}}}},scales:{x:{ticks:{callback:function(v){return'$'+(v/1e3).toFixed(0)+'K'}},grid:{color:'#e8e2d8'}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
+}
+function apply(){
+var dept=document.getElementById('fd').value;
+var ven=document.getElementById('fv').value.toLowerCase();
+var off=document.getElementById('fo').value.toLowerCase();
+var yr=document.getElementById('fy').value;
+var mn=parseFloat(document.getElementById('fmn').value)||0;
+var mx=parseFloat(document.getElementById('fmx').value)||Infinity;
+var mc=parseFloat(document.getElementById('fc').value)||0;
+var ds=document.getElementById('fds').value.toLowerCase();
+F=D.filter(function(r){
+if(dept&&r.dept!==dept)return false;
+if(ven&&r.vendor.toLowerCase().indexOf(ven)===-1)return false;
+if(off&&r.name.toLowerCase().indexOf(off)===-1)return false;
+if(yr&&r.year!==yr)return false;
+if(r.total<mn||r.total>mx)return false;
+if(mc&&r.cpa<mc)return false;
+if(ds&&r.desc.toLowerCase().indexOf(ds)===-1)return false;
+if(GF==='guests'&&r.guests===0)return false;
+if(GF==='internal'&&r.guests>0)return false;
+return true;
+});
+doSort();CP=1;render();
+}
+function doSort(){F.sort(function(a,b){var av=a[SC],bv=b[SC];if(typeof av==='string')return SD*av.localeCompare(bv);return SD*(av-bv)})}
+function render(){
+var st=(CP-1)*PS,pg=F.slice(st,st+PS);
+TP=Math.max(1,Math.ceil(F.length/PS));
+var fs=F.reduce(function(a,r){return a+r.total},0);
+document.getElementById('rc').innerHTML='Showing <strong>'+F.length.toLocaleString()+'</strong> records \u2014 Total: <strong>$'+Math.round(fs).toLocaleString()+'</strong>';
+var h='';
+for(var i=0;i<pg.length;i++){var r=pg[i];var cc=r.cpa>200?' fh':'';
+h+='<tr><td class="n">'+esc(r.date)+'</td><td>'+esc(r.dept.length>45?r.dept.substring(0,42)+'\u2026':r.dept)+'</td><td>'+esc(r.name)+'</td><td class="dc" title="'+esc(r.desc)+'">'+esc(r.desc)+'</td><td>'+esc(r.vendor||'\u2014')+'</td><td>'+esc(r.location.length>30?r.location.substring(0,27)+'\u2026':r.location)+'</td><td class="n">'+(r.employees||'\u2014')+'</td><td class="n">'+(r.guests||'\u2014')+'</td><td class="n">$'+r.total.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+'</td><td class="n'+cc+'">'+(r.att>0?'$'+r.cpa.toFixed(0):'\u2014')+'</td></tr>';}
+document.getElementById('tb').innerHTML=h;
+document.getElementById('pi').textContent='Page '+CP+' of '+TP;
+document.getElementById('p1').disabled=CP<=1;
+document.getElementById('pp').disabled=CP<=1;
+document.getElementById('pn').disabled=CP>=TP;
+document.getElementById('pl').disabled=CP>=TP;
+document.querySelectorAll('thead th').forEach(function(th){
+var c=th.getAttribute('data-c');
+var sa=th.querySelector('.sa');
+if(c===SC){th.classList.add('sorted');if(sa)sa.innerHTML=SD===-1?'&darr;':'&uarr;';}
+else{th.classList.remove('sorted');if(sa)sa.innerHTML='&updownarrow;';}
+});
+}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function goP(n){CP=Math.max(1,Math.min(n,TP));render();document.querySelector('.tw').scrollIntoView({behavior:'smooth',block:'start'})}
+function clearF(silent){
+document.getElementById('fd').value='';document.getElementById('fy').value='';
+['fv','fo','fmn','fmx','fc','fds'].forEach(function(id){document.getElementById(id).value=''});
+GF='all';
+document.querySelectorAll('.tbtn').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-g')==='all')});
+document.querySelectorAll('.sbtn').forEach(function(b){b.classList.remove('on')});
+SC='total';SD=-1;
+if(!silent)apply();
+}
+function bindEvents(){
+document.getElementById('p1').onclick=function(){goP(1)};
+document.getElementById('pp').onclick=function(){goP(CP-1)};
+document.getElementById('pn').onclick=function(){goP(CP+1)};
+document.getElementById('pl').onclick=function(){goP(TP)};
+document.getElementById('clrbtn').onclick=function(){clearF()};
+document.querySelectorAll('.tbtn').forEach(function(b){b.onclick=function(){
+GF=this.getAttribute('data-g');
+document.querySelectorAll('.tbtn').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-g')===GF)});
+apply();
+}});
+document.querySelectorAll('.sbtn').forEach(function(b){b.onclick=function(){
+clearF(true);
+document.querySelectorAll('.sbtn').forEach(function(x){x.classList.remove('on')});
+this.classList.add('on');
+var p=this.getAttribute('data-p');
+if(p==='top-total'){SC='total';SD=-1;}
+else if(p==='top-cpa'){document.getElementById('fc').value='1';SC='cpa';SD=-1;}
+else if(p==='top-dept'){SC='total';SD=-1;}
+else if(p==='top-off'){SC='total';SD=-1;}
+else if(p==='highest'){SC='total';SD=-1;}
+apply();
+}});
+document.querySelectorAll('thead th').forEach(function(th){th.onclick=function(){
+var c=this.getAttribute('data-c');if(!c)return;
+if(SC===c)SD*=-1;else{SC=c;SD=(c==='total'||c==='cpa')?-1:1;}
+doSort();CP=1;render();
+}});
+var timer;function db(fn){return function(){clearTimeout(timer);timer=setTimeout(fn,300)}}
+['fv','fo','fmn','fmx','fc','fds'].forEach(function(id){document.getElementById(id).addEventListener('input',db(apply))});
+['fd','fy'].forEach(function(id){document.getElementById(id).addEventListener('change',apply)});
+}
+init();
+</script>
+</body>
+</html>
